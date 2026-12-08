@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="온디바이스 LLM 추론 환경의 CPU, SSD, Memory 워크로드 분석 및 벤치마크 자동화 프로젝트">
+  <title>On-Device LLM | Workload Analysis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+  <nav class="nav container" aria-label="주 메뉴">
+    <a class="brand" href="#home"><span class="brand-icon">&gt;_</span> EDGE<span> / </span>LLM</a>
+    <div class="nav-links"><a href="#background">Research</a><a href="#architecture">Architecture</a><a href="#cpu">CPU</a><a href="#ssd">SSD</a><a href="#memory">Memory</a><a href="#monitoring">Monitoring</a><a href="#findings">Findings</a></div>
+    <a class="nav-github" href="https://github.com/Eugene-korean/P-project" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </nav>
+</header>
+<main id="home">
+<section class="hero section">
+  <div class="container hero-grid">
+    <div>
+      <p class="eyebrow"><span class="dot"></span> CAPSTONE PROJECT / SYSTEMS ENGINEERING</p>
+      <h1>On-Device LLM<br><span class="accent">Workload Analysis</span></h1>
+      <p class="hero-subtitle">온디바이스 LLM 추론 환경의 하드웨어 워크로드 분석</p>
+      <p class="lead">제한된 하드웨어 자원에서 LLM 추론은 어떻게 동작하는가? CPU, SSD, Memory의 영향을 통제된 실험으로 분석하고, 재현 가능한 벤치마크 자동화 환경을 구축합니다.</p>
+      <div class="actions"><a class="button primary" href="#architecture">Explore the system ↓</a><a class="button secondary" href="#findings">Research findings</a></div>
+    </div>
+    <div class="hero-visual panel" aria-label="LLM 추론과 하드웨어 자원의 관계를 나타낸 개념도">
+      <div class="panel-top"><span><i class="dot"></i> SYSTEM OVERVIEW</span><span>CONCEPTUAL</span></div>
+      <div class="chip"><span class="mono">INFERENCE ENGINE</span><strong>LLM</strong><small>Prefill · Decode · KV Cache</small></div>
+      <div class="bus"></div>
+      <div class="hardware"><div><span>01 / COMPUTE</span><strong>CPU</strong><small>Computation</small></div><div><span>02 / I/O</span><strong>SSD</strong><small>Persistence</small></div><div><span>03 / CAPACITY</span><strong>RAM</strong><small>Memory pressure</small></div></div>
+      <div class="panel-bottom">WORKLOAD → RESOURCE INTERACTION → ANALYSIS</div>
+    </div>
+  </div>
+  <div class="container tech-strip"><span>LINUX</span><span>llama.cpp</span><span>PYTHON</span><span>GITHUB ACTIONS</span><span>PROMETHEUS</span><span>GRAFANA</span></div>
+</section>
+<section class="section" id="background"><div class="container">
+  <p class="eyebrow">01 / RESEARCH BACKGROUND</p><h2>Why hardware matters.</h2><p class="section-intro">클라우드와 달리 온디바이스 환경은 연산 능력, 메모리 용량, 저장장치 I/O에 제약이 있습니다. KV Cache 재사용의 효율 역시 이러한 자원 조건에 따라 달라질 수 있습니다.</p>
+  <div class="grid three"><article class="panel info"><span class="index">01</span><h3>Compute</h3><p>Prefill 및 Decode 연산과 CPU 자원에 따른 추론 성능을 분석합니다.</p></article><article class="panel info"><span class="index">02</span><h3>Storage</h3><p>KV Cache 저장·복원 과정에서 SSD I/O 및 압축 방식의 영향을 분석합니다.</p></article><article class="panel info"><span class="index">03</span><h3>Memory</h3><p>메모리 용량 제한, 페이지 회수와 재접근이 추론에 미치는 영향을 분석합니다.</p></article></div>
+</div></section>
+<section class="section alternate" id="architecture"><div class="container">
+  <p class="eyebrow">02 / SYSTEM ARCHITECTURE</p><h2>One pipeline. Multiple workloads.</h2><p class="section-intro">공통 실험 설정과 실행 환경을 기반으로 조건별 벤치마크를 수행하고 결과를 수집하는 자동화 구조입니다.</p>
+  <div class="panel architecture"><div class="panel-top"><span>BENCHMARK AUTOMATION</span><span>LOGICAL FLOW</span></div>
+    <div class="pipeline"><div class="node"><span>INPUT</span><strong>Experiment Config</strong><small>JSON · 조건 정의</small></div><span class="arrow" aria-hidden="true">→</span><div class="node"><span>ORCHESTRATION</span><strong>GitHub Actions</strong><small>Self-hosted runner</small></div><span class="arrow" aria-hidden="true">→</span><div class="node"><span>EXECUTION</span><strong>Linux Benchmark</strong><small>Python · llama.cpp</small></div></div>
+    <div class="branch-label">↓ WORKLOAD DIMENSIONS</div><div class="grid three"><div class="node subnode"><strong>CPU</strong><small>연산 자원</small></div><div class="node subnode"><strong>SSD</strong><small>저장 및 복원</small></div><div class="node subnode"><strong>Memory</strong><small>용량 및 압박</small></div></div>
+    <div class="branch-label">↓ MEASUREMENT &amp; ANALYSIS</div><div class="pipeline output"><div class="node"><strong>Metrics &amp; Logs</strong><small>Latency · Throughput · I/O · Memory</small></div><span class="arrow" aria-hidden="true">→</span><div class="node"><strong>Result Analysis</strong><small>CSV · Matplotlib</small></div></div>
+    <div class="monitor-note">↳ 별도 관측 경로: 특정 Memory 실험 → Prometheus → Grafana</div>
+  </div>
+</div></section>
+<section class="section analysis" id="cpu"><div class="container">
+  <p class="eyebrow">03 / WORKLOAD ANALYSIS</p><div class="section-heading"><h2>CPU Analysis</h2><span class="tag">Compute performance</span></div><p class="section-intro">CPU 연산 자원에 따른 추론 성능과 병목을 분석합니다.</p>
+  <div class="experiment-meta"><div><span>EXPERIMENT VARIABLE</span><strong>CPU 자원 조건</strong></div><div><span>METRICS OF INTEREST</span><strong>TTFT · Prefill/Decode tokens/s</strong></div></div>
+  <div class="grid two">
+    <figure class="panel graph"><figcaption>CPU 조건별 성능</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/cpu-performance.png" alt="CPU 조건별 성능 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/cpu-performance.png</small></div>
+    </figure>
+    <figure class="panel graph"><figcaption>CPU 자원 사용량</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/cpu-utilization.png" alt="CPU 자원 사용량 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/cpu-utilization.png</small></div>
+    </figure>
+  </div><div class="result-slot"><span>RESULT &amp; INTERPRETATION</span><!-- 검증된 실험 결과 및 해석 입력 --></div>
+</div></section>
+<section class="section analysis" id="ssd"><div class="container">
+  <p class="eyebrow">04 / WORKLOAD ANALYSIS</p><div class="section-heading"><h2>SSD Analysis</h2><span class="tag">Storage & KV Cache</span></div><p class="section-intro">KV Cache를 다시 계산하는 방식과 SSD에서 복원하는 방식의 비용을 비교하고 RAW/LZ4의 영향을 분석합니다.</p>
+  <div class="experiment-meta"><div><span>EXPERIMENT VARIABLE</span><strong>저장·복원 방식 및 I/O 조건</strong></div><div><span>METRICS OF INTEREST</span><strong>Save/Restore latency · I/O · TTFT</strong></div></div>
+  <div class="grid two">
+    <figure class="panel graph"><figcaption>저장 및 복원 성능</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/ssd-performance.png" alt="저장 및 복원 성능 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/ssd-performance.png</small></div>
+    </figure>
+    <figure class="panel graph"><figcaption>RAW / LZ4 비교</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/ssd-compression.png" alt="RAW / LZ4 비교 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/ssd-compression.png</small></div>
+    </figure>
+  </div><div class="result-slot"><span>RESULT &amp; INTERPRETATION</span><!-- 검증된 실험 결과 및 해석 입력 --></div>
+</div></section>
+<section class="section analysis" id="memory"><div class="container">
+  <p class="eyebrow">05 / WORKLOAD ANALYSIS</p><div class="section-heading"><h2>Memory Analysis</h2><span class="tag">Memory pressure & inference</span></div><p class="section-intro">메모리 상한에 따른 KV Cache 복원 및 재계산 성능과 메모리 압박의 관계를 분석합니다.</p>
+  <div class="experiment-meta"><div><span>EXPERIMENT VARIABLE</span><strong>메모리 상한 및 통제 조건</strong></div><div><span>METRICS OF INTEREST</span><strong>RSS · Page faults · TTFT · Throughput</strong></div></div>
+  <div class="grid two">
+    <figure class="panel graph"><figcaption>메모리 상한별 성능</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/memory-performance.png" alt="메모리 상한별 성능 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/memory-performance.png</small></div>
+    </figure>
+    <figure class="panel graph"><figcaption>메모리 압박 지표</figcaption>
+      <!-- 실제 그래프를 추가할 때 아래 placeholder div를 img 태그로 교체하세요. -->
+      <!-- <img src="assets/memory-pressure.png" alt="메모리 압박 지표 실험 결과" loading="lazy"> -->
+      <div class="placeholder"><span>GRAPH AREA</span><small>assets/memory-pressure.png</small></div>
+    </figure>
+  </div><div class="result-slot"><span>RESULT &amp; INTERPRETATION</span><!-- 검증된 실험 결과 및 해석 입력 --></div>
+</div></section>
+<section class="section alternate" id="monitoring"><div class="container">
+  <p class="eyebrow">06 / MONITORING DEMO</p><h2>Observing memory pressure.</h2><p class="section-intro">특정 Memory 실험에 적용된 Prometheus 및 Grafana 관측 환경을 소개합니다. 전체 벤치마크에 공통 적용된 기능과는 구분합니다.</p>
+  <div class="pipeline monitoring-flow"><div class="node"><strong>Memory Experiment</strong><small>실험 및 지표 수집</small></div><span class="arrow" aria-hidden="true">→</span><div class="node"><strong>Prometheus</strong><small>시계열 지표 저장</small></div><span class="arrow" aria-hidden="true">→</span><div class="node"><strong>Grafana</strong><small>대시보드 시각화</small></div></div>
+  <figure class="panel graph"><figcaption>Grafana Dashboard / Recorded Demo</figcaption>
+    <!-- <img src="assets/grafana-dashboard.png" alt="Memory 실험 Grafana 대시보드" loading="lazy"> -->
+    <!-- 또는 <video controls preload="metadata" src="assets/monitoring-demo.mp4"></video> -->
+    <div class="placeholder wide"><span>MONITORING DEMO AREA</span><small>Dashboard screenshot or recorded video</small></div>
+  </figure>
+</div></section>
+<section class="section" id="findings"><div class="container"><p class="eyebrow">07 / INTEGRATED FINDINGS</p><h2>From metrics to insights.</h2><p class="section-intro">각 하드웨어 조건에서 확인된 성능 변화와 자원 간 상호작용을 종합합니다.</p><div class="grid three"><article class="panel finding"><span class="index">CPU</span><h3>Compute bottleneck</h3><div class="empty-result"><!-- CPU 핵심 발견 입력 --></div></article><article class="panel finding"><span class="index">SSD</span><h3>Storage trade-off</h3><div class="empty-result"><!-- SSD 핵심 발견 입력 --></div></article><article class="panel finding"><span class="index">RAM</span><h3>Memory constraints</h3><div class="empty-result"><!-- Memory 핵심 발견 입력 --></div></article></div><div class="result-slot"><span>CROSS-RESOURCE INSIGHT</span><!-- 종합 연구 결과 입력 --></div></div></section>
+<section class="section alternate" id="conclusion"><div class="container"><p class="eyebrow">08 / CONCLUSION</p><h2>Understanding the system<br><span class="accent">behind inference.</span></h2><p class="section-intro">본 프로젝트는 온디바이스 LLM의 실행 조건과 성능의 관계를 시스템 관점에서 이해하기 위한 벤치마크 및 분석 환경을 제시합니다.</p><div class="grid two"><article class="panel finding"><h3>Conclusion</h3><div class="empty-result"><!-- 최종 결론 입력 --></div></article><article class="panel finding"><h3>Limitations &amp; Future Work</h3><div class="empty-result"><!-- 실험 한계 및 향후 연구 입력 --></div></article></div></div></section>
+<section class="section resources" id="resources"><div class="container"><p class="eyebrow">09 / PROJECT RESOURCES</p><h2>Explore the project.</h2><div class="grid two"><a class="panel resource" href="https://github.com/Eugene-korean/P-project" target="_blank" rel="noopener noreferrer"><span class="mono">SOURCE CODE</span><h3>GitHub Repository ↗</h3><p>벤치마크 코드 및 실험 설정</p></a><div class="panel resource"><span class="mono">DOCUMENTATION</span><h3>Final Report</h3><p>최종 보고서 링크 추가 예정</p><!-- PDF 업로드 후 이 div를 <a class="panel resource" href="assets/final-report.pdf">...</a>로 변경 --></div></div></div></section>
+</main>
+<footer><div class="container footer-inner"><span>ON-DEVICE LLM / CAPSTONE PROJECT</span><a href="#home">Back to top ↑</a></div></footer>
+</body>
+</html>
